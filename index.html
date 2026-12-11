@@ -297,7 +297,7 @@ def pass_hat_k(n, c, k):
     """n runs, c successes: chance that k fresh runs ALL pass."""
     return comb(c, k) / comb(n, k) if c >= k else 0.0
 
-# Our demo: 10 runs of "buy the cheapest phone", 8 right
+# My test: 10 runs of "buy the cheapest phone", 8 right
 print(pass_hat_k(10, 8, 1))   # 0.80  one run
 print(pass_hat_k(10, 8, 5))   # 0.22  five runs in a row`),
  refs:[['Sierra: τ-bench paper, introducing the pass^k reliability metric','https://arxiv.org/abs/2406.12045'],['Anthropic Engineering: Demystifying evals for AI agents','https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents']]},
@@ -408,11 +408,11 @@ const FIG={
  <rect x="240" y="88" width="270" height="52" rx="10" fill="#e6261f" fill-opacity=".12" stroke="#e6261f" stroke-width="2"/><text x="256" y="110" font-weight="800" fill="#e6261f">Weak test stays green</text><text x="256" y="130" font-size="13">mutant survived: the test checks nothing</text>
  </g></svg></div>`,
  three:`<div class="fig"><h4>Three answers, side by side</h4><div style="display:grid;gap:8px">
- <div style="border-left:6px solid var(--blue);background:var(--bg);padding:8px 12px;border-radius:0 10px 10px 0"><b>Agent said</b><br>"I ordered the cheapest phone, One Plus 6T, $429"</div>
+ <div style="border-left:6px solid var(--blue);background:var(--bg);padding:8px 12px;border-radius:0 10px 10px 0"><b>Agent said</b><br>"Added the cheapest phone, One Plus 6T at $429…"</div>
  <div style="border-left:6px solid var(--amber);background:var(--bg);padding:8px 12px;border-radius:0 10px 10px 0"><b>What actually happened</b><br>Order confirmed: One Plus 6T, $429</div>
  <div style="border-left:6px solid var(--green);background:var(--bg);padding:8px 12px;border-radius:0 10px 10px 0"><b>The correct answer</b><br>Pixel 2, $399, from the shop's own price list</div>
  <div style="background:var(--red);color:#fff;font-weight:800;padding:8px 12px;border-radius:10px">Wrong order. The banner and the agent both said "done".</div></div>
- <p class="refs" style="margin:8px 0 0">A real run from my talk demo: 2 of 10 runs went wrong, while the agent and the shop called 9 of 10 a success.</p></div>`,
+ <p class="refs" style="margin:8px 0 0">A real run from my own test for the talk: 2 of 10 runs went wrong, while the agent and the shop called 9 of 10 a success.</p></div>`,
  flaky:`<div class="fig"><h4>How often is the whole suite green, when no code is broken?</h4>
  <label for="fp" style="font-size:14px">Each flaky test passes <b id="fpv">95</b>% of the time</label><input id="fp" type="range" min="80" max="99" value="95" style="width:100%">
  <div id="fbars"></div><p class="refs" style="margin:6px 0 0">Ten flaky tests that each pass 95% of the time give an all-green run only about 60% of the time.</p></div>`,
