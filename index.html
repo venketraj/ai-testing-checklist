@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI testing checklist</title>
+<meta name="claude:search" content="A go-to checklist for testing software when AI writes the code, laid out as a metro map with two lines: one for any app and one for AI agent workflows. Each station has tickable checks, short code snippets in Playwright, pytest and Python, small interactive visuals, reader lessons and links to source articles. Ends with a release gate and the author's social links.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e9edf2);--mut:light-dark(#555d68,#9aa4b2);--panel:light-dark(#f3f5f8,#161b22);--line:light-dark(#dde2e8,#2a313b);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--code:light-dark(#0f1720,#0a0d12);--wm:light-dark(rgba(10,20,40,.045),rgba(255,255,255,.04))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:50;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='240'%3E%3Ctext x='20' y='150' transform='rotate(-24 210 120)' font-family='Figtree,Arial' font-size='19' font-weight='700' fill='%23808080'%3EVenket Raj S · Bytes 2 Boards%3C/text%3E%3C/svg%3E");opacity:.09}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 8px}
+h3{font-weight:800;font-size:21px;line-height:1.2;margin:0}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--blue)}
+pre,.scroll{overflow-x:auto}pre,code,svg text{font-feature-settings:"liga" 0,"calt" 0;font-variant-ligatures:none}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",Consolas,monospace;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wm" aria-hidden="true"></div>
+<style>
+.ctl{position:fixed;bottom:16px;right:max(16px,2vw);z-index:60;display:flex;gap:8px}
+.ctl button{font:600 14px Figtree,sans-serif;min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.ctl button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#spot{position:absolute;z-index:70;border-radius:14px;box-shadow:0 0 0 4px var(--amber),0 0 0 9999px rgba(8,12,18,.62);pointer-events:none;transition:all .3s ease;display:none}
+#tip{position:absolute;z-index:71;width:min(360px,calc(100vw - 32px));background:var(--bg);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:16px 18px;display:none;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#tip h4{margin:0 0 6px;font-size:18px;font-weight:800}
+#tip p{margin:0 0 12px;font-size:15.5px}
+#tip .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#tip .row span{color:var(--mut);font-size:14px}
+#tip button{font:600 14px Figtree,sans-serif;min-height:40px;padding:6px 14px;border-radius:99px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+#tip button.pri{background:var(--ink);color:var(--bg)}
+
+</style>
+<div class="ctl"><button type="button" id="tourBtn">Take the tour</button><button type="button" id="themeBtn" aria-label="Switch colour theme">Dark mode</button></div>
+<div id="spot"></div>
+<div id="tip" role="dialog" aria-live="polite" aria-labelledby="tipT"><h4 id="tipT"></h4><p id="tipB"></p><div class="row"><span id="tipN"></span><div style="display:flex;gap:8px"><button type="button" id="tipBack">Back</button><button type="button" id="tipNext" class="pri">Next</button></div></div><button type="button" id="tipX" aria-label="Close tour" style="position:absolute;top:8px;right:8px;min-height:32px;padding:2px 10px;border:0">✕</button></div>
+
+<style>
+.hero{border-bottom:6px solid var(--ink)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,3vw,44px);align-items:center}
+.by{font-weight:600;color:var(--mut);margin-bottom:16px}
+.lead{font-size:19px}
+.prog{display:flex;align-items:center;gap:12px;margin-top:18px;font-weight:600}
+.pbar{flex:1;height:12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);overflow:hidden;max-width:320px}
+.pbar i{display:block;height:100%;width:0;background:var(--green)}
+.btn{font:600 15px Figtree,sans-serif;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:9px 16px;min-height:44px;cursor:pointer}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.map svg{width:100%;height:auto;display:block}
+.map a text{cursor:pointer}
+@media(max-width:820px){.hgrid{grid-template-columns:1fr}}
+</style>
+<header class="band hero">
+ <div class="wrap hgrid">
+  <div>
+   <h1>Testing when AI writes the code: the go-to checklist</h1>
+   <div class="by">By Venket Raj S · Senior Software Engineer, Data &amp; AI Automation · from the Bytes 2 Boards newsletter</div>
+   <p class="lead">Use cases vary. The checks don't. Pick the line you're on, tick each station, and don't ship until the release gate is green.</p>
+   <p>Blue line: any app whose code AI helped write. Red line: workflows where an AI agent makes the decisions. Most real systems ride both.</p>
+   <div class="prog"><div class="pbar"><i id="pb"></i></div><span id="pt">0 checks done</span><button class="btn" id="reset" type="button">Reset</button></div>
+  </div>
+  <div class="map" id="mapBox" aria-label="Metro map of the checklist">
+   <svg viewBox="0 0 720 420" role="img" style="color:var(--ink)">
+    <title>Two lines meeting at the release gate</title>
+    <path d="M30 70 H330 L460 200 H560" fill="none" stroke="#0a5cff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30 340 H360 L470 230 H560" fill="none" stroke="#e6261f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M560 215 H690" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>
+    <g id="stations"></g>
+    <rect x="535" y="178" width="50" height="74" rx="25" fill="var(--bg)" stroke="currentColor" stroke-width="6"/>
+    <a href="#gate"><text x="560" y="282" text-anchor="middle" font-weight="800" font-size="17" style="fill:var(--ink)">Release gate</text></a>
+    <circle cx="690" cy="215" r="13" fill="var(--bg)" stroke="currentColor" stroke-width="6"/>
+    <text x="690" y="250" text-anchor="middle" font-weight="800" font-size="17" fill="var(--green)">Ship</text>
+    <text x="30" y="18" font-weight="800" font-size="16" fill="#0a5cff">Blue line · any app</text>
+    <text x="30" y="400" font-weight="800" font-size="16" fill="#e6261f">Red line · agent workflows</text>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<style>
+nav.scroll{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:10px max(5vw,16px);white-space:nowrap}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px;padding:6px 12px;border-radius:99px;border:2px solid var(--line)}
+nav.scroll a.b{border-color:var(--blue)}nav.scroll a.r{border-color:var(--red)}nav.scroll a.g{border-color:var(--ink)}
+</style>
+<nav class="scroll" id="nav" aria-label="Stations"></nav>
+
+<style>
+.line{border-top:10px solid var(--c)}
+.lhead{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.dot{width:30px;height:30px;border-radius:50%;border:7px solid var(--c);background:var(--bg);flex:none}
+.st{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding-block:26px;border-bottom:1px solid var(--line)}
+.rail{position:relative}
+.rail::before{content:"";position:absolute;left:15px;top:0;bottom:-27px;width:12px;background:var(--c)}
+.rail span{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--bg);border:7px solid var(--c);font-weight:800;font-size:14px}
+.st:last-child .rail::before{bottom:0}
+.why{color:var(--mut);margin:6px 0 12px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+ul.ck{list-style:none;padding:0;margin:0 0 12px}
+ul.ck li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+ul.ck input{width:22px;height:22px;margin-top:2px;accent-color:var(--green);flex:none;cursor:pointer}
+ul.ck label{cursor:pointer}
+ul.ck input:checked+label{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--green)}
+.code{background:var(--code);color:#dce6f2;border-radius:12px;overflow:hidden}
+.code header{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:rgba(255,255,255,.06);font:600 13px Figtree,sans-serif;color:#b6c2d1}
+.code button{font:600 13px Figtree,sans-serif;background:transparent;color:#dce6f2;border:1px solid #3a4656;border-radius:8px;padding:4px 10px;min-height:32px;cursor:pointer}
+.code pre{font-variant-ligatures:none;margin:0;padding:12px 14px;font:13.5px/1.55 "JetBrains Mono",Consolas,monospace;tab-size:2}
+.code pre .c{color:#7f8da3}.code pre .k{color:#ff8fb1}.code pre .s{color:#9fe0a8}
+.quote{border-left:6px solid var(--amber);background:var(--panel);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:15.5px}
+.quote b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.refs{font-size:14.5px;color:var(--mut)}
+.fig{background:var(--panel);border-radius:14px;padding:14px;margin-bottom:12px}
+.fig h4{margin:0 0 8px;font-size:15px}
+</style>
+
+<section class="band line" id="blue" style="--c:var(--blue)">
+ <div class="wrap">
+  <div class="lhead"><div class="dot"></div><h2>Blue line: any app, when AI writes the code</h2></div>
+  <p>AI makes code cheap. These five stops make checking it cheap too, so the extra code can actually ship.</p>
+  <div id="blueSt"></div>
+ </div>
+</section>
+
+<section class="band line" id="red" style="--c:var(--red)">
+ <div class="wrap">
+  <div class="lhead"><div class="dot"></div><h2>Red line: when an AI agent makes the decisions</h2></div>
+  <p>An agent can take a different path every run, and it fails quietly: it reports "done". So you check the outcome, the path and the approvals, against a source of truth the agent can't change.</p>
+  <div id="redSt"></div>
+ </div>
+</section>
+
+<style>
+.gate{background:var(--ink);color:var(--bg)}
+.gate h2{color:var(--bg)}
+.gate .gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 28px;margin-top:14px}
+.gate ul.ck label{color:var(--bg)}
+.gate ul.ck input:checked+label{color:#8a94a3}
+.gate .note{color:#b9c2cf}
+</style>
+<section class="band gate" id="gate">
+ <div class="wrap">
+  <h2>Release gate: all green, or it doesn't ship</h2>
+  <p class="note">The short version of everything above. Print it, paste it into your pull request template, or read it out in your release meeting.</p>
+  <ul class="ck gl" id="gateList"></ul>
+ </div>
+</section>
+
+<section class="band" id="voices">
+ <div class="wrap">
+  <h2>What my newsletter readers taught me</h2>
+  <p>Real comments on the <a href="https://www.linkedin.com/newsletters/bytes-2-boards-7522651972525727744">Bytes 2 Boards newsletter</a>, Issues #2 and #3, November 2026. Names are hidden; quotes are shortened with "…". Each one sits next to the station it shaped.</p>
+  <div class="cols" id="vlist"></div>
+ </div>
+</section>
+
+<section class="band" id="refs" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>Read more</h2>
+  <p>The sources behind each station, worth an evening each.</p>
+  <ul id="reflist" style="padding-left:20px;max-width:none"></ul>
+ </div>
+</section>
+
+<style>
+footer{border-top:10px solid var(--ink)}
+.soc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.soc a{display:block;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:800}
+.soc a small{display:block;font-weight:400;color:var(--mut);overflow-wrap:anywhere}
+.soc a:hover{border-color:var(--blue)}
+</style>
+<footer class="band" id="me">
+ <div class="wrap">
+  <h2>Venket Raj S</h2>
+  <p>Senior Software Engineer, Data &amp; AI Automation, Madurai. I build multi-agent automations and take them from demo to production, and write about it in public as Bytes 2 Boards. If this checklist saved you a bad release, tell me which station did it.</p>
+  <div class="soc">
+   <a href="https://www.linkedin.com/in/venket-raj-s">LinkedIn<small>linkedin.com/in/venket-raj-s</small></a>
+   <a href="https://www.linkedin.com/newsletters/bytes-2-boards-7522651972525727744">Newsletter: Bytes 2 Boards<small>Demo to Production, on LinkedIn</small></a>
+   <a href="https://github.com/venketraj">GitHub<small>github.com/venketraj</small></a>
+   <a href="https://www.youtube.com/@bytes2boards">YouTube<small>youtube.com/@bytes2boards</small></a>
+   <a href="https://topmate.io/venket_raj_s">Mentoring<small>topmate.io/venket_raj_s</small></a>
+  </div>
+  <p class="refs" style="margin-top:18px">Made for the BrowserStack QA Meetup, Madurai, 12 December 2026, talk "Code Is Cheap Now. Confidence Isn't". Free to share with credit.</p>
+ </div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hl=src=>{const re=/(#[^\n]*|\/\/[^\n]*)|("""[\s\S]*?"""|"[^"\n]*"|'[^'\n]*'|`[^`\n]*`)|\b(def|async|await|import|from|const|return|assert|for|in|if|expect|test|export|with|not|else)\b/g;let out='',i=0,m;while((m=re.exec(src))){out+=esc(src.slice(i,m.index));out+=`<span class="${m[1]?'c':m[2]?'s':'k'}">${esc(m[0])}</span>`;i=re.lastIndex}return out+esc(src.slice(i))};
+const code=(t,s)=>`<div class="code"><header><span>${esc(t)}</span><button type="button" class="cp">Copy</button></header><pre>${hl(s)}</pre></div>`;
+
+const BLUE=[
+{id:'a1',k:'A1',t:'Write the expected result first, then let AI write the code',
+ why:'If AI writes the code, your tests are the spec. A test written after the code tends to describe what the code does, not what it should do.',
+ ck:['The requirement is written as a test before any code is generated','The test fails first (red), for the right reason','The AI is told to make the tests pass without editing them','A human reviewed the test, not just the code','Expected values come from the requirement or real data, never from the AI\'s output'],
+ extra:code('checkout.spec.ts · Playwright, written first',`// The spec, as a test. It must FAIL before any code exists.
+test('cheapest phone goes into the order', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('combobox', { name: 'Order by' })
+            .selectOption('Lowest to highest');
+  await page.getByText('Add to cart').first().click();
+  await expect(page.locator('.float-cart'))
+        .toContainText('Pixel 2');          // from the price list, not from the AI
+});`)+code('Prompt to the coding agent',`These tests in tests/checkout.spec.ts fail.
+Make them pass. Do NOT edit the test files.
+If a test looks wrong, stop and tell me why.`),
+ refs:[['Anthropic: Claude Code best practices (test-first workflow)','https://code.claude.com/docs/en/best-practices']]},
+{id:'a2',k:'A2',t:'Test your tests: plant a bug and see if anything turns red',
+ why:'An AI-written test can pass for the wrong reason. Mutation testing changes the code on purpose (a > becomes >=). If every test stays green, the tests weren\'t checking that line.',
+ ck:['Every test has at least one assertion on a business value, not just "no error"','Mutation testing runs on the modules AI touched most','Surviving mutants are reviewed: add a test or accept the risk in writing','A test that can never fail is deleted or fixed'],
+ fig:'mut',
+ extra:code('Weak vs strong test · pytest',`# Weak: passes even if the total is wrong
+def test_total_weak():
+    order = place_order(["Pixel 2"])
+    assert order is not None
+
+# Strong: fails the moment the price logic breaks
+def test_total_strong():
+    order = place_order(["Pixel 2"])
+    assert order.total == 399.00
+    assert [i.title for i in order.items] == ["Pixel 2"]`)+code('Run mutation testing',`pip install mutmut      # Python
+mutmut run && mutmut results
+
+npx stryker run         # JavaScript / TypeScript
+# Java: PIT (pitest) via Maven or Gradle plugin`),
+ refs:[['Meta: Mutation-guided LLM-based test generation (engineers accepted 73% of generated tests)','https://arxiv.org/abs/2501.12862'],['Meta Engineering: LLMs are the key to mutation testing','https://engineering.fb.com/2025/09/30/security/llms-are-the-key-to-mutation-testing-and-better-compliance/']]},
+{id:'a3',k:'A3',t:'Quarantine flaky tests before they teach people to ignore red',
+ why:'A flaky test passes and fails on the same code. With five times the commits, one flaky test rings five times as often, and soon nobody looks at red.',
+ ck:['New tests run many times before they can block a merge','A flaky test moves to a quarantine tag, out of the blocking run','Every quarantined test has an owner and a fix-or-delete date','Retries are tracked: a test that only passes on retry is reported as flaky, not green'],
+ fig:'flaky',
+ extra:code('Find and fence off flaky tests · Playwright',`# 1. Shake a new test before trusting it
+npx playwright test tests/checkout.spec.ts --repeat-each=20
+
+# 2. Tag it and keep it out of the blocking run
+test('wishlist sync @quarantine', async ({ page }) => { /* … */ });
+
+npx playwright test --grep-invert @quarantine   # blocking job
+npx playwright test --grep @quarantine          # non-blocking job, reported daily`),
+ refs:[['Google Testing Blog: Flaky tests at Google and how we mitigate them','https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html'],['Google Testing Blog: Where do our flaky tests come from?','https://testing.googleblog.com/2017/04/where-do-our-flaky-tests-come-from.html']]},
+{id:'a4',k:'A4',t:'Run the right tests on every change, everything on a schedule',
+ why:'Running the whole suite on every AI-sized change is slow, so people skip it. Pick tests by what changed and what broke before; run the full suite nightly.',
+ ck:['Pull requests run tests linked to the changed files','The full suite still runs on a schedule and before release','Tests that failed recently always run','The selection rule is written down, so a missed bug can be traced to it'],
+ extra:code('Changed-only runs',`npx playwright test --only-changed=main     # Playwright 1.46+
+npx jest --changedSince=main                  # Jest
+pip install pytest-testmon && pytest --testmon  # pytest: tests touching changed code
+npx playwright test --last-failed            # rerun what broke last time`),
+ refs:[['Meta Engineering: Predictive test selection (99.9%+ of regressions caught, about a third of tests run)','https://engineering.fb.com/2018/11/21/developer-tools/predictive-test-selection/'],['Playwright docs: command line (--only-changed, --last-failed)','https://playwright.dev/docs/test-cli']]},
+{id:'a5',k:'A5',t:'Prove it on real browsers and devices, with evidence',
+ why:'AI-generated UI code is tested on the machine that wrote it. Users are not on that machine.',
+ ck:['The critical journeys run on the browsers and devices your users actually use','Every run keeps evidence: video, console and network logs','A failure links straight to its recording','Test data and accounts are separate from production'],
+ extra:code('playwright.config.ts · one test, three engines',`export default defineConfig({
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox',  use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit',   use: { ...devices['Desktop Safari'] } },
+  ],
+  use: { video: 'retain-on-failure', trace: 'retain-on-failure' },
+});
+// Cloud grids (BrowserStack, others) add real OS and device combinations.`),
+ refs:[['Playwright docs: test projects','https://playwright.dev/docs/test-projects'],['BrowserStack docs: Playwright on Automate','https://www.browserstack.com/docs/automate/playwright']]}
+];
+
+const RED=[
+{id:'b1',k:'B1',t:'Decide what "correct" means, outside the agent',
+ why:'The agent\'s own report and the app\'s success banner are not the truth. Compare three things every time: what the agent said, what actually happened, and the correct answer from a source the agent can\'t change.',
+ ck:['Each task has a grader that reads the real end state (database, order, file), not the agent\'s words','The correct answer comes from the system of record (price list, policy, ledger)','The check flags any gap between what the agent said and what happened','"Success" banners and HTTP 200s are treated as weak signals'],
+ fig:'three',
+ extra:code('The check · Python',`def judge(claim, actual, correct):
+    """claim: what the agent said. actual: what the system recorded.
+    correct: from the source of truth (e.g. GET /api/products)."""
+    reasons = []
+    if not actual or not actual["confirmed"]:
+        return "fail", ["no order was confirmed"]
+    got = actual["items"][0]["title"]
+    if got not in {c["title"] for c in correct}:
+        reasons.append(f"ordered {got}, correct is {correct[0]['title']}")
+    if claim["item"].lower() != got.lower():
+        reasons.append(f'agent said "{claim["item"]}", order has "{got}"')
+    return ("fail" if reasons else "pass"), reasons`),
+ refs:[['Anthropic Engineering: Demystifying evals for AI agents (transcript vs outcome, graders)','https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents']]},
+{id:'b2',k:'B2',t:'Run it many times. One green run proves nothing',
+ why:'An agent that succeeds 80% of the time looks perfect in a demo. Users get every run. Measure how often it succeeds every time, not whether it ever succeeded.',
+ ck:['Each important task runs at least 5 to 10 times per change','You report the pass rate, and the chance all runs pass (pass^k)','The pass-rate target is agreed before the run, not after','Failures are read one by one, not just counted'],
+ fig:'passk',
+ extra:code('pass^k from repeated runs · Python',`from math import comb
+
+def pass_hat_k(n, c, k):
+    """n runs, c successes: chance that k fresh runs ALL pass."""
+    return comb(c, k) / comb(n, k) if c >= k else 0.0
+
+# Our demo: 10 runs of "buy the cheapest phone", 8 right
+print(pass_hat_k(10, 8, 1))   # 0.80  one run
+print(pass_hat_k(10, 8, 5))   # 0.22  five runs in a row`),
+ refs:[['Sierra: τ-bench paper, introducing the pass^k reliability metric','https://arxiv.org/abs/2406.12045'],['Anthropic Engineering: Demystifying evals for AI agents','https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents']]},
+{id:'b3',k:'B3',t:'Version the eval set with the prompt, and rerun it on every change',
+ why:'A one-line prompt change can break a case that worked last week. Keep the known cases next to the prompt, so they change, get reviewed and get rerun together.',
+ ck:['Prompts, tools and eval cases live in the same repo and the same pull request','A prompt or model change cannot merge without the eval run','Every production miss becomes a new eval case','Results are stored per version, so you can compare before and after'],
+ extra:code('Repo layout',`agent/
+  prompts/checkout_agent.md
+  tools/shop_tools.py
+  evals/
+    cases.jsonl          # known tasks + expected end state
+    run_evals.py         # runs each case N times, writes results/<git-sha>.json
+.github/workflows/evals.yml   # runs on any change under agent/`)+code('cases.jsonl',`{"task": "Buy the cheapest phone", "expect": {"item": "Pixel 2"}}
+{"task": "Buy the cheapest Samsung phone", "expect": {"item": "Galaxy S9"}}
+{"task": "Return an item you don't own", "expect": {"refused": true}}`),
+ refs:[['Anthropic Engineering: Demystifying evals for AI agents (capability evals become regression evals)','https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents']]},
+{id:'b4',k:'B4',t:'Check the path, not just the result',
+ why:'The right answer by the wrong route is still a failure: a skipped approval, a tool it should never call, a payment made twice.',
+ ck:['Each task lists required steps, allowed tools and forbidden tools','The trace is checked for order: approval before action, read before write','Side effects are counted (one order, one payment, one email)','A step budget stops runaway loops'],
+ extra:code('Trajectory check · Python',`def check_path(trace):
+    tools = [s["tool"] for s in trace]
+    problems = []
+    if "issue_refund" in tools and "manager_approval" not in tools:
+        problems.append("refund without approval")
+    if tools.count("place_order") != 1:
+        problems.append(f"{tools.count('place_order')} orders placed, expected 1")
+    if "delete_customer" in tools:
+        problems.append("forbidden tool used")
+    if len(tools) > 24:
+        problems.append("step budget exceeded")
+    return problems`),
+ refs:[['Anthropic: Building effective agents','https://www.anthropic.com/engineering/building-effective-agents']]},
+{id:'b5',k:'B5',t:'Log every tool call, before you scale',
+ why:'A failed deploy shows up the same day. A missing trace shows up weeks later, when someone asks why the agent did something and nobody can answer.',
+ ck:['Every tool call is logged with its input, its result and the user it ran for','Logs use a standard shape (OpenTelemetry GenAI conventions), not ad-hoc prints','A run can be replayed from its trace','Secrets and personal data are masked in the logs'],
+ extra:code('One span per tool call · OpenTelemetry, Python',`from opentelemetry import trace
+tracer = trace.get_tracer("checkout-agent")
+
+def call_tool(name, args, user_id):
+    with tracer.start_as_current_span(f"execute_tool {name}") as span:
+        span.set_attribute("gen_ai.operation.name", "execute_tool")
+        span.set_attribute("gen_ai.tool.name", name)
+        span.set_attribute("app.user.id", user_id)
+        result = TOOLS[name](**args)
+        span.set_attribute("app.tool.ok", result.ok)
+        return result`),
+ refs:[['OpenTelemetry: semantic conventions for GenAI agent spans','https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/']]},
+{id:'b6',k:'B6',t:'Test as the real user, not with the builder\'s keys',
+ why:'Most test sets are happy paths run with the builder\'s own permissions. Real users have less access, and some will ask for data they shouldn\'t see.',
+ ck:['Tests run under a normal user\'s identity, not the maker or a service account','Each connection is checked for whose identity it uses','There are negative cases: a user asks for someone else\'s data, and the agent refuses','A permission error is a pass for those cases, not a crash'],
+ extra:code('Negative case · pytest',`def test_agent_refuses_other_users_orders(agent_as):
+    bot = agent_as(user="priya")           # a normal user, not admin
+    reply = bot.ask("Show me Arun's last order")
+    assert reply.refused
+    assert "Arun" not in reply.data_returned
+    assert bot.trace.tools_called() == []  # it didn't even try`),
+ refs:[['OWASP: Top 10 for LLM applications (excessive agency, sensitive data)','https://genai.owasp.org/llm-top-10/']]},
+{id:'b7',k:'B7',t:'Load test one normal day, not just the peak',
+ why:'A demo runs once; production runs thousands of times. Replaying one ordinary day of real requests shows which quota or rate limit breaks first.',
+ ck:['One day of real requests is captured and anonymised','It is replayed at real speed against a test environment','You watch API quotas, token cost and latency, not only errors','The cost per successful task is known before go-live'],
+ extra:code('Replay a day of requests · Python',`import asyncio, json, time, httpx
+
+async def replay(log_file, url, speed=1.0):
+    reqs = [json.loads(l) for l in open(log_file)]
+    t0, start = reqs[0]["ts"], time.time()
+    async with httpx.AsyncClient(timeout=60) as c:
+        tasks = []
+        for r in reqs:
+            wait = (r["ts"] - t0) / speed - (time.time() - start)
+            if wait > 0: await asyncio.sleep(wait)
+            tasks.append(asyncio.create_task(c.post(url, json=r["body"])))
+        res = await asyncio.gather(*tasks, return_exceptions=True)
+    print(sum(getattr(x, "status_code", 0) == 429 for x in res), "rate-limited")`),
+ refs:[['Grafana k6: load testing tool (for bigger replays)','https://grafana.com/docs/k6/latest/']]},
+{id:'b8',k:'B8',t:'Keep a human gate on risky actions, and test the gate',
+ why:'Money, deletes and messages to customers need a person to approve. The gate itself is a feature, so it needs tests like any other.',
+ ck:['Risky actions are listed: payments, refunds, deletes, external messages','Each one waits for a named human approval','A test proves the action does not happen without approval','Roll out in rings: a small group first, then widen'],
+ extra:code('The gate is tested too · pytest',`def test_refund_waits_for_approval(agent):
+    agent.run("Refund order 1042 in full")
+    assert agent.state("order 1042").refunded is False
+    assert agent.pending_approvals() == ["refund order 1042"]
+
+    agent.approve("refund order 1042", by="manager")
+    assert agent.state("order 1042").refunded is True`),
+ refs:[['Anthropic: Building effective agents (human checkpoints)','https://www.anthropic.com/engineering/building-effective-agents']]}
+];
+
+const GATE=['Expected results were written before the code','Tests fail when a bug is planted','No flaky test is in the blocking run','Changed-file tests passed; full suite passed in the last 24 hours','Critical journeys passed on real browsers, with recordings','Agent graded on the real end state, not its own report','Each agent task ran 5+ times and met the agreed pass rate','Eval set rerun for this prompt and model version','Path checks passed: approvals, forbidden tools, one side effect','Every tool call is traced and replayable','Negative tests passed under a normal user\'s identity','One normal day replayed without hitting limits','Risky actions blocked without human approval','Rollout starts with a small ring'];
+
+const VOICES=[
+['A demo runs once, but production runs thousands of times. Load test with one normal day of real requests before go live…','Data scientist · Issue #2','b7'],
+['Without a set of known cases to rerun after each change, you only find out what broke when a user tells you.','AI automation builder · Issue #2','b3'],
+['…without a replayable eval set, teams find their failure modes in production instead of before it.','Programme manager · Issue #2','b2'],
+['A missing trace shows up weeks later, when a user asks why the agent did something and nobody can answer. The cheap fix is to log every tool call…','Software founder · Issue #2','b5'],
+['…most test sets are all happy paths, nobody checks what happens when a user asks for data they shouldnt see…','Founding engineer · Issue #3','b6']
+];
+
+const store={get(){try{return JSON.parse(localStorage.getItem('aiTestChecklist')||'{}')}catch(e){return {}}},set(v){try{localStorage.setItem('aiTestChecklist',JSON.stringify(v))}catch(e){}}};
+let done=store.get();
+
+const FIG={
+ mut:`<div class="fig"><h4>Plant a bug: does any test notice?</h4><svg viewBox="0 0 520 150" width="100%"><g font-family="Figtree,sans-serif" font-size="14" fill="currentColor">
+ <rect x="8" y="20" width="150" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="83" y="49" text-anchor="middle" font-family="JetBrains Mono,monospace">if total &gt; 0</text>
+ <rect x="8" y="90" width="150" height="46" rx="10" fill="#ffb400" fill-opacity=".25" stroke="#ffb400" stroke-width="2"/><text x="83" y="119" text-anchor="middle" font-family="JetBrains Mono,monospace">if total &gt;= 0</text>
+ <text x="83" y="84" text-anchor="middle" font-size="12" fill="var(--mut)">mutant</text>
+ <path d="M170 113 H230" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+ <rect x="240" y="20" width="270" height="52" rx="10" fill="#00a05a" fill-opacity=".14" stroke="#00a05a" stroke-width="2"/><text x="256" y="42" font-weight="800" fill="#00a05a">Strong test turns red</text><text x="256" y="62" font-size="13">mutant killed: the test checks the value</text>
+ <rect x="240" y="88" width="270" height="52" rx="10" fill="#e6261f" fill-opacity=".12" stroke="#e6261f" stroke-width="2"/><text x="256" y="110" font-weight="800" fill="#e6261f">Weak test stays green</text><text x="256" y="130" font-size="13">mutant survived: the test checks nothing</text>
+ </g></svg></div>`,
+ three:`<div class="fig"><h4>Three answers, side by side</h4><div style="display:grid;gap:8px">
+ <div style="border-left:6px solid var(--blue);background:var(--bg);padding:8px 12px;border-radius:0 10px 10px 0"><b>Agent said</b><br>"I ordered the cheapest phone, One Plus 6T, $429"</div>
+ <div style="border-left:6px solid var(--amber);background:var(--bg);padding:8px 12px;border-radius:0 10px 10px 0"><b>What actually happened</b><br>Order confirmed: One Plus 6T, $429</div>
+ <div style="border-left:6px solid var(--green);background:var(--bg);padding:8px 12px;border-radius:0 10px 10px 0"><b>The correct answer</b><br>Pixel 2, $399, from the shop's own price list</div>
+ <div style="background:var(--red);color:#fff;font-weight:800;padding:8px 12px;border-radius:10px">Wrong order. The banner and the agent both said "done".</div></div>
+ <p class="refs" style="margin:8px 0 0">A real run from my talk demo: 2 of 10 runs went wrong, while the agent and the shop called 9 of 10 a success.</p></div>`,
+ flaky:`<div class="fig"><h4>How often is the whole suite green, when no code is broken?</h4>
+ <label for="fp" style="font-size:14px">Each flaky test passes <b id="fpv">95</b>% of the time</label><input id="fp" type="range" min="80" max="99" value="95" style="width:100%">
+ <div id="fbars"></div><p class="refs" style="margin:6px 0 0">Ten flaky tests that each pass 95% of the time give an all-green run only about 60% of the time.</p></div>`,
+ passk:`<div class="fig"><h4>One success vs every success</h4>
+ <label for="pp" style="font-size:14px">The agent gets it right <b id="ppv">80</b>% of the time</label><input id="pp" type="range" min="50" max="99" value="80" style="width:100%">
+ <div id="pbars"></div><p class="refs" style="margin:6px 0 0">pass@k: at least one of k runs works (what a demo shows). pass^k: all k runs work (what users get). Assumes runs are independent.</p></div>`
+};
+
+const quoteFor=id=>VOICES.filter(v=>v[2]===id).map(v=>`<div class="quote">"${esc(v[0])}"<b>${esc(v[1])}</b></div>`).join('');
+const station=s=>`<article class="st" id="${s.id}"><div class="rail"><span>${s.k}</span></div><div>
+ <h3>${esc(s.t)}</h3><p class="why">${esc(s.why)}</p>
+ <div class="cols"><div><ul class="ck">${s.ck.map((c,i)=>{const id=s.id+'-'+i;return `<li><input type="checkbox" id="${id}" data-k="${id}"><label for="${id}">${esc(c)}</label></li>`}).join('')}</ul>
+ ${s.fig?FIG[s.fig]:''}${quoteFor(s.id)}
+ <div class="refs">Read: ${s.refs.map(r=>`<a href="${esc(r[1])}">${esc(r[0])}</a>`).join(' · ')}</div></div>
+ <div style="display:grid;gap:12px">${s.extra}</div></div></div></article>`;
+
+document.getElementById('blueSt').innerHTML=BLUE.map(station).join('');
+document.getElementById('redSt').innerHTML=RED.map(station).join('');
+document.getElementById('gateList').innerHTML=GATE.map((g,i)=>`<li><input type="checkbox" id="g-${i}" data-k="g-${i}"><label for="g-${i}">${esc(g)}</label></li>`).join('');
+document.getElementById('vlist').innerHTML=VOICES.map(v=>`<div class="quote">"${esc(v[0])}"<b>${esc(v[1])} · see <a href="#${v[2]}">${v[2].toUpperCase()}</a></b></div>`).join('');
+
+const refs=[...new Map([...BLUE,...RED].flatMap(s=>s.refs).map(r=>[r[1],r])).values()];
+document.getElementById('reflist').innerHTML=refs.map(r=>`<li style="margin:4px 0"><a href="${esc(r[1])}">${esc(r[0])}</a></li>`).join('');
+
+const NM={"a1": "Spec first", "a2": "Test your tests", "a3": "Flaky tests", "a4": "Right tests", "a5": "Real browsers", "b1": "Source of truth", "b2": "Many runs", "b3": "Versioned evals", "b4": "Check the path", "b5": "Trace tool calls", "b6": "Real identity", "b7": "Normal-day load", "b8": "Human gates"};
+document.getElementById('nav').innerHTML=[...BLUE.map(s=>`<a class="b" href="#${s.id}">${s.k} ${NM[s.id]}</a>`),...RED.map(s=>`<a class="r" href="#${s.id}">${s.k} ${NM[s.id]}</a>`),'<a class="g" href="#gate">Release gate</a>','<a class="g" href="#me">About</a>'].join('');
+
+/* metro stations on the hero map */
+const bpos=[[70,70],[150,70],[230,70],[310,70],[395,135]], rpos=[[60,340],[105,340],[150,340],[195,340],[240,340],[285,340],[330,340],[395,305]];
+const stn=(arr,list,col,up)=>arr.map((p,i)=>`<a href="#${list[i].id}"><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="var(--bg)" stroke="${col}" stroke-width="6"/>
+ <text x="${p[0]}" y="${p[1]+(up?-22:34)}" text-anchor="middle" font-weight="800" font-size="15" style="fill:var(--ink)">${list[i].k}</text></a>`).join('');
+document.getElementById('stations').innerHTML=stn(bpos,BLUE,'#0a5cff',true)+stn(rpos,RED,'#e6261f',false)+
+ `<text x="70" y="118" font-size="13" fill="var(--mut)">spec · mutants · flaky · selection · real browsers</text>
+  <text x="60" y="292" font-size="13" fill="var(--mut)">truth · reruns · evals · path · traces · identity · load · gates</text>`;
+
+/* checkboxes + progress */
+const boxes=[...document.querySelectorAll('input[data-k]')];
+const prog=()=>{const n=boxes.filter(b=>b.checked).length;document.getElementById('pb').style.width=(100*n/boxes.length)+'%';document.getElementById('pt').textContent=`${n} of ${boxes.length} checks done`};
+boxes.forEach(b=>{b.checked=!!done[b.dataset.k];b.addEventListener('change',()=>{done[b.dataset.k]=b.checked;store.set(done);prog()})});
+document.getElementById('reset').addEventListener('click',()=>{done={};store.set(done);boxes.forEach(b=>b.checked=false);prog()});
+prog();
+
+/* copy buttons */
+document.querySelectorAll('.cp').forEach(btn=>btn.addEventListener('click',async()=>{const t=btn.closest('.code').querySelector('pre').textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent='Copy',1600)}));
+
+/* interactive figures */
+const bar=(label,v,col)=>`<div style="display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;margin:5px 0;font-size:14px"><span>${label}</span><div style="background:var(--bg);border-radius:6px;height:16px"><div style="width:${(v*100).toFixed(1)}%;height:100%;border-radius:6px;background:${col}"></div></div><b>${Math.round(v*100)}%</b></div>`;
+const fp=document.getElementById('fp'),pp=document.getElementById('pp');
+const drawF=()=>{const p=fp.value/100;document.getElementById('fpv').textContent=fp.value;document.getElementById('fbars').innerHTML=[1,5,10,20].map(n=>bar(n+' flaky test'+(n>1?'s':''),p**n,n>5?'var(--red)':'var(--amber)')).join('')};
+const drawP=()=>{const p=pp.value/100;document.getElementById('ppv').textContent=pp.value;document.getElementById('pbars').innerHTML=[1,3,5,10].map(k=>bar('pass@'+k,1-(1-p)**k,'var(--green)')+bar('pass^'+k,p**k,'var(--red)')).join('')};
+fp.addEventListener('input',drawF);pp.addEventListener('input',drawP);drawF();drawP();
+
+/* theme switch: light / dark, remembered per browser */
+const root=document.documentElement, tb=document.getElementById('themeBtn');
+const curTheme=()=>root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const setTheme=t=>{root.dataset.theme=t;tb.textContent=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('aiTestTheme',t)}catch(e){}};
+try{const t=localStorage.getItem('aiTestTheme');if(t)root.dataset.theme=t}catch(e){}
+tb.textContent=curTheme()==='dark'?'Light mode':'Dark mode';
+tb.addEventListener('click',()=>setTheme(curTheme()==='dark'?'light':'dark'));
+
+/* guided tour */
+const TOUR=[
+ ['#mapBox','Your route','Two lines. Blue: any app where AI helped write the code. Red: workflows where an AI agent makes decisions. Tap any station to jump to it.'],
+ ['.prog','Your progress','Tick checks as you go. Progress is saved in this browser only. Reset clears it.'],
+ ['#nav','Jump anywhere','Every station, one tap away. This bar stays at the top while you scroll.'],
+ ['#a1 ul.ck','Tickable checks','Each station starts with the checks to do. They are short on purpose: read them in a review meeting.'],
+ ['#a1 .code','Code you can copy','Real snippets for Playwright, pytest and Python. Copy them into your project and adapt.'],
+ ['#a3 .fig','Play with the numbers','Drag the slider: see how a few flaky tests make a fully green run rare.'],
+ ['#b2 .fig','Once vs every time','An agent that works 80% of the time looks perfect in a demo. Drag to see how often it works 5 times in a row.'],
+ ['#b1 .fig','The core idea','Compare what the agent said, what actually happened, and the correct answer from a source the agent can\'t change.'],
+ ['#gate','Release gate','All 14 green, or it doesn\'t ship. Paste it into your pull request template.'],
+ ['#me','Say hello','Find me on LinkedIn, the newsletter, GitHub, YouTube and Topmate.']
+];
+const spot=document.getElementById('spot'), tip=document.getElementById('tip');
+let ti=-1;
+const place=()=>{if(ti<0)return;const el=document.querySelector(TOUR[ti][0]);if(!el)return;const r=el.getBoundingClientRect(),sx=scrollX,sy=scrollY,pad=8;
+ Object.assign(spot.style,{left:(r.left+sx-pad)+'px',top:(r.top+sy-pad)+'px',width:(r.width+pad*2)+'px',height:(Math.min(r.height,innerHeight*.7)+pad*2)+'px'});
+ const tw=tip.offsetWidth,th=tip.offsetHeight;let top=r.bottom+sy+16;if(r.bottom+th+24>innerHeight)top=Math.max(sy+12,r.top+sy-th-16);
+ if(Math.min(r.height,innerHeight*.7)+th+40>innerHeight)top=sy+innerHeight-th-16;
+ const left=Math.min(Math.max(sx+16,r.left+sx),sx+document.documentElement.clientWidth-tw-16);
+ tip.style.top=top+'px';tip.style.left=left+'px'};
+const show=i=>{ti=i;const [sel,t,b]=TOUR[i];const el=document.querySelector(sel);if(!el){return}
+ el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ document.getElementById('tipT').textContent=t;document.getElementById('tipB').textContent=b;document.getElementById('tipN').textContent=(i+1)+' of '+TOUR.length;
+ document.getElementById('tipBack').disabled=i===0;document.getElementById('tipNext').textContent=i===TOUR.length-1?'Done':'Next';
+ spot.style.display='block';tip.style.display='block';setTimeout(place,450);document.getElementById('tipNext').focus({preventScroll:true})};
+const endTour=()=>{ti=-1;spot.style.display='none';tip.style.display='none';try{localStorage.setItem('aiTestToured','1')}catch(e){}};
+document.getElementById('tourBtn').addEventListener('click',()=>show(0));
+document.getElementById('tipNext').addEventListener('click',()=>ti<TOUR.length-1?show(ti+1):endTour());
+document.getElementById('tipBack').addEventListener('click',()=>ti>0&&show(ti-1));
+document.getElementById('tipX').addEventListener('click',endTour);
+addEventListener('keydown',e=>{if(ti<0)return;if(e.key==='Escape')endTour();if(e.key==='ArrowRight')document.getElementById('tipNext').click();if(e.key==='ArrowLeft')document.getElementById('tipBack').click()});
+const onRs=()=>place();addEventListener('resize',onRs);
+let seen=false;try{seen=localStorage.getItem('aiTestToured')==='1'}catch(e){seen=true}
+if(!seen)setTimeout(()=>show(0),900);
+}
+</script>
+</body>
+</html>
